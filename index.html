@@ -3,19 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=localStorage.getItem('casbah_theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}</script>
 <title>بلدية القصبة | الموقع الرسمي — الجزائر العاصمة</title>
 <meta name="description" content="الموقع الرسمي لبلدية القصبة بالجزائر العاصمة: خدمات الحالة المدنية والوثائق، مشاريع البنية التحتية المنجزة، تراث القصبة العالمي، واستقبال رسائل المواطنين مع رقم متابعة.">
 <meta property="og:title" content="بلدية القصبة — الموقع الرسمي">
 <meta property="og:description" content="خدمات المواطنين • مشاريع منجزة • استقبال الرسائل والشكاوى برقم متابعة">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://commons.wikimedia.org/wiki/Special:FilePath/Casbah%20of%20Algiers%2C%20the%20heart%20of%20the%20city.jpg?width=1200">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏛</text></svg>">
+<link rel="icon" href="assets/logo-casbah.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Amiri:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"GovernmentOrganization","name":"بلدية القصبة","address":{"@type":"PostalAddress","addressLocality":"القصبة","addressRegion":"الجزائر العاصمة","addressCountry":"DZ"},"email":"contact@casbah.dz","openingHours":"Su-Th 08:30-16:30"}
+{"@context":"https://schema.org","@type":"GovernmentOrganization","name":"بلدية القصبة","address":{"@type":"PostalAddress","addressLocality":"القصبة","addressRegion":"الجزائر العاصمة","addressCountry":"DZ"},"openingHours":"Su-Th 08:30-16:30"}
 </script>
 </head>
 <body>
@@ -24,9 +25,27 @@
 <div class="topbar">
   <div class="container topbar-in">
     <span class="topbar-item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="3"/></svg> القصبة — الجزائر العاصمة</span>
-    <span class="topbar-item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span data-ar="الأحد – الخميس: 08:30 – 16:30" data-fr="Dim – Jeu : 08h30 – 16h30">الأحد – الخميس: 08:30 – 16:30</span></span>
-    <a class="topbar-item" href="mailto:contact@casbah.dz"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> <bdi>contact@casbah.dz</bdi></a>
+    <span class="topbar-item"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span data-ar="الأحد – الخميس: 08:30 – 16:30" data-fr="Dim – Jeu : 08h30 – 16h30" data-en="Sun – Thu: 08:30 – 16:30">الأحد – الخميس: 08:30 – 16:30</span></span>
+    <button id="themeToggle" class="lang-btn theme-icon-btn" type="button" aria-label="الوضع الليلي" title="الوضع الليلي" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button>
     <button id="langToggle" class="lang-btn" type="button" aria-label="Changer de langue">Français</button>
+    <button id="weatherWidget" class="weather-pill" type="button" aria-expanded="false" aria-haspopup="true" title="طقس القصبة — توقعات مباشرة">
+      <span class="wx-ic" id="wxIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+      <span class="wx-main"><bdi id="wxTemp">--°</bdi><small id="wxDesc">القصبة…</small></span>
+    </button>
+    <div class="weather-panel" id="weatherPanel" hidden role="dialog" aria-label="توقعات الطقس — القصبة">
+      <div class="wx-panel-head"><strong>القصبة، الجزائر العاصمة</strong><span class="muted" id="wxUpdated"></span></div>
+      <div class="wx-now">
+        <span class="wx-big-ic" id="wxBigIcon"></span>
+        <div>
+          <div class="wx-big-temp"><bdi id="wxTempBig">--°</bdi></div>
+          <div id="wxDescBig" class="wx-desc-big"></div>
+          <div class="wx-meta" id="wxMeta"></div>
+        </div>
+      </div>
+      <div class="wx-hours" id="wxHours"></div>
+      <div class="wx-days" id="wxDays"></div>
+      <p class="wx-src muted">بيانات حية: Open-Meteo <span id="wxTime"></span></p>
+    </div>
   </div>
 </div>
 
@@ -35,22 +54,22 @@
   <div class="container header-in">
     <a class="brand" href="#top" aria-label="بلدية القصبة — الرئيسية">
       <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 64 64" fill="none"><path d="M8 52h48M14 52V30l18-12 18 12v22" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M32 8v10M44 14v14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="40" r="6" fill="currentColor"/></svg>
+        <img src="assets/logo-casbah.svg" alt="">
       </span>
       <span>
-        <strong data-ar="بلدية القصبة" data-fr="Commune de la Casbah">بلدية القصبة</strong>
-        <small data-ar="الجزائر العاصمة • موقع تراث عالمي" data-fr="Alger • Patrimoine mondial">الجزائر العاصمة • موقع تراث عالمي</small>
+        <strong data-ar="بلدية القصبة" data-fr="Commune de la Casbah" data-en="Municipality of the Casbah">بلدية القصبة</strong>
+        <small data-ar="الجزائر العاصمة • موقع تراث عالمي" data-fr="Alger • Patrimoine mondial" data-en="Algiers • UNESCO World Heritage Site">الجزائر العاصمة • موقع تراث عالمي</small>
       </span>
     </a>
     <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-label="القائمة">☰</button>
     <nav class="main-nav" id="mainNav" aria-label="التنقل الرئيسي">
-      <a href="#services" data-ar="خدمات المواطنين" data-fr="Services aux citoyens">خدمات المواطنين</a>
-      <a href="#projects" data-ar="مشاريع منجّزة" data-fr="Projets réalisés">مشاريع منجّزة</a>
-      <a href="#news" data-ar="الأخبار والإعلانات" data-fr="Actualités">الأخبار والإعلانات</a>
-      <a href="#heritage" data-ar="تراث القصبة" data-fr="Patrimoine">تراث القصبة</a>
-      <a href="org.html" data-ar="الهيكل التنظيمي" data-fr="Organigramme">الهيكل التنظيمي</a>
-      <a href="#contact" data-ar="تواصل معنا" data-fr="Contact">تواصل معنا</a>
-      <a class="btn btn-gold btn-sm" href="#citizen" data-ar="أرسل رسالتك" data-fr="Écrivez-nous">أرسل رسالتك</a>
+      <a href="#services" data-ar="خدمات المواطنين" data-fr="Services aux citoyens" data-en="Citizen Services">خدمات المواطنين</a>
+      <a href="#projects" data-ar="مشاريع منجّزة" data-fr="Projets réalisés" data-en="Completed Projects">مشاريع منجّزة</a>
+      <a href="#news" data-ar="الأخبار والإعلانات" data-fr="Actualités" data-en="News & Announcements">الأخبار والإعلانات</a>
+      <a href="#heritage" data-ar="تراث القصبة" data-fr="Patrimoine" data-en="Casbah Heritage">تراث القصبة</a>
+      <a href="org.html" data-ar="الهيكل التنظيمي" data-fr="Organigramme" data-en="Organization Chart">الهيكل التنظيمي</a>
+      <a href="#contact" data-ar="تواصل معنا" data-fr="Contact" data-en="Contact Us">تواصل معنا</a>
+      <a class="btn btn-gold btn-sm" href="#citizen" data-ar="أرسل رسالتك" data-fr="Écrivez-nous" data-en="Send Your Message">أرسل رسالتك</a>
     </nav>
   </div>
 </header>
@@ -59,25 +78,24 @@
 <section class="hero">
   <div class="hero-bg" role="img" aria-label="بيوت القصبة البيضاء تتدرج نحو البحر الأبيض المتوسط"></div>
   <div class="container hero-in">
-    <p class="hero-kicker" data-ar="أهلاً بكم في الموقع الرسمي" data-fr="Bienvenue sur le site officiel">أهلاً بكم في الموقع الرسمي</p>
-    <h1 data-ar="بلدية القصبة… عراقةٌ في خدمة المواطن" data-fr="Commune de la Casbah… l'histoire au service du citoyen">بلدية القصبة… عراقةٌ في خدمة المواطن</h1>
-    <p class="hero-sub" data-ar="من قلب أزقة القصبة العتيقة — المصنّفة تراثاً عالمياً لدى اليونسكو منذ 1992 — نرافقكم في إجراءاتكم اليومية: وثائق، رخص، مشاريع حيّكم، ورسائلكم التي تصلنا مباشرة ونردّ عليها برقم متابعة." data-fr="Depuis les ruelles de la Casbah, classée patrimoine mondial par l'UNESCO depuis 1992, nous vous accompagnons dans vos démarches : documents, permis, projets de votre quartier, et vos messages suivis par numéro de dossier.">من قلب أزقة القصبة العتيقة — المصنّفة تراثاً عالمياً لدى اليونسكو منذ 1992 — نرافقكم في إجراءاتكم اليومية: وثائق، رخص، مشاريع حيّكم، ورسائلكم التي تصلنا مباشرة ونردّ عليها برقم متابعة.</p>
+    <p class="hero-kicker" data-ar="أهلاً بكم في الموقع الرسمي" data-fr="Bienvenue sur le site officiel" data-en="Welcome to the Official Website">أهلاً بكم في الموقع الرسمي</p>
+    <h1 data-ar="بلدية القصبة… عراقةٌ في خدمة المواطن" data-fr="Commune de la Casbah… l'histoire au service du citoyen" data-en="Municipality of the Casbah… Heritage at the Citizen's Service">بلدية القصبة… عراقةٌ في خدمة المواطن</h1>
+    <p class="hero-sub" data-ar="من قلب أزقة القصبة العتيقة — المصنّفة تراثاً عالمياً لدى اليونسكو منذ 1992 — نرافقكم في إجراءاتكم اليومية: وثائق، رخص، مشاريع حيّكم، ورسائلكم التي تصلنا مباشرة ونردّ عليها برقم متابعة." data-fr="Depuis les ruelles de la Casbah, classée patrimoine mondial par l'UNESCO depuis 1992, nous vous accompagnons dans vos démarches : documents, permis, projets de votre quartier, et vos messages suivis par numéro de dossier." data-en="From the heart of the Casbah's ancient alleys — a UNESCO World Heritage Site since 1992 — we assist you with your daily procedures: documents, permits, projects in your neighborhood, and your messages, answered with a tracking number.">من قلب أزقة القصبة العتيقة — المصنّفة تراثاً عالمياً لدى اليونسكو منذ 1992 — نرافقكم في إجراءاتكم اليومية: وثائق، رخص، مشاريع حيّكم، ورسائلكم التي تصلنا مباشرة ونردّ عليها برقم متابعة.</p>
     <form class="hero-search" id="heroSearch" role="search">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="searchInput" type="search" placeholder="ابحث عن خدمة: شهادة ميلاد، رخصة بناء، جواز سفر…" aria-label="بحث في الخدمات">
-      <button class="btn btn-green" type="submit" data-ar="بحث" data-fr="Rechercher">بحث</button>
+      <button class="btn btn-green" type="submit" data-ar="بحث" data-fr="Rechercher" data-en="Search">بحث</button>
     </form>
     <div class="hero-chips">
       <a href="#citizen" data-category-link="شكوى">إبلاغ عن مشكل في الشارع</a>
       <a href="#citizen" data-category-link="طلب خدمة">طلب وثيقة</a>
       <a href="#trackBox">تتبّع رسالتي</a>
-      <a href="admin.html">لوحة الموظفين</a>
     </div>
     <div class="hero-stats" aria-label="أرقام البلدية">
-      <div><strong><span data-count="1992">0</span></strong><small data-ar="تصنيف اليونسكو" data-fr="Classement UNESCO">تصنيف اليونسكو</small></div>
-      <div><strong><span data-count="27">0</span>+</strong><small data-ar="حيّاً وشعبةً سكنية" data-fr="Quartiers">حيّاً وشعبةً سكنية</small></div>
-      <div><strong><span data-count="48">0</span>h</strong><small data-ar="أقصى مدة للرد على الرسائل" data-fr="Délai max. de réponse">أقصى مدة للرد على الرسائل</small></div>
-      <div><strong><span data-count="6">0</span>/7</strong><small data-ar="استقبال الرسائل عبر الموقع" data-fr="Réception en ligne 24/7">استقبال الرسائل عبر الموقع</small></div>
+      <div><strong><span data-count="1992">0</span></strong><small data-ar="تصنيف اليونسكو" data-fr="Classement UNESCO" data-en="UNESCO listing">تصنيف اليونسكو</small></div>
+      <div><strong><span data-count="27">0</span>+</strong><small data-ar="حيّاً وشعبةً سكنية" data-fr="Quartiers" data-en="neighborhoods">حيّاً وشعبةً سكنية</small></div>
+      <div><strong><span data-count="48">0</span>h</strong><small data-ar="أقصى مدة للرد على الرسائل" data-fr="Délai max. de réponse" data-en="max. response time for messages">أقصى مدة للرد على الرسائل</small></div>
+      <div><strong><span data-count="6">0</span>/7</strong><small data-ar="استقبال الرسائل عبر الموقع" data-fr="Réception en ligne 24/7" data-en="online message reception">استقبال الرسائل عبر الموقع</small></div>
     </div>
   </div>
 </section>
@@ -85,8 +103,8 @@
 <!-- شريط إعلانات -->
 <div class="alert-bar" id="alertBar">
   <div class="container alert-in">
-    <span class="alert-tag" data-ar="إعلان" data-fr="Avis">إعلان</span>
-    <p data-ar="مكتب استقبال المواطنين يستقبل رسائلكم عبر هذا الموقع على مدار الساعة، ويُردّ عليها خلال يومي عمل كحد أقصى عبر رقم المتابعة الذي يصلكم فور الإرسال." data-fr="Le bureau d'accueil reçoit vos messages 24h/24 sur ce site, avec réponse sous 2 jours ouvrables via votre numéro de suivi.">مكتب استقبال المواطنين يستقبل رسائلكم عبر هذا الموقع على مدار الساعة، ويُردّ عليها خلال يومي عمل كحد أقصى عبر رقم المتابعة الذي يصلكم فور الإرسال.</p>
+    <span class="alert-tag" data-ar="إعلان" data-fr="Avis" data-en="Notice">إعلان</span>
+    <p data-ar="مكتب استقبال المواطنين يستقبل رسائلكم عبر هذا الموقع على مدار الساعة، ويُردّ عليها خلال يومي عمل كحد أقصى عبر رقم المتابعة الذي يصلكم فور الإرسال." data-fr="Le bureau d'accueil reçoit vos messages 24h/24 sur ce site, avec réponse sous 2 jours ouvrables via votre numéro de suivi." data-en="The citizen reception office receives your messages around the clock on this website, with a reply within two business days via your immediate tracking number.">مكتب استقبال المواطنين يستقبل رسائلكم عبر هذا الموقع على مدار الساعة، ويُردّ عليها خلال يومي عمل كحد أقصى عبر رقم المتابعة الذي يصلكم فور الإرسال.</p>
     <button class="alert-x" id="alertClose" aria-label="إغلاق">✕</button>
   </div>
 </div>
@@ -96,9 +114,9 @@
 <section class="section" id="services">
   <div class="container">
     <div class="section-head reveal">
-      <p class="section-kicker" data-ar="خدماتنا" data-fr="Nos services">خدماتنا</p>
-      <h2 data-ar="خدمات المواطنين" data-fr="Services aux citoyens">خدمات المواطنين</h2>
-      <p class="section-lead" data-ar="اختر الخدمة لبدء طلبك مباشرة من نموذج «استقبال رسائل المواطنين» أسفله — يصلك رقم متابعة فوري، ويتولى المكتب المختص معالجة ملفك." data-fr="Choisissez un service pour démarrer votre demande depuis le formulaire ci-dessous — vous recevez immédiatement un numéro de suivi.">اختر الخدمة لبدء طلبك مباشرة من نموذج «استقبال رسائل المواطنين» أسفله — يصلك رقم متابعة فوري، ويتولى المكتب المختص معالجة ملفك.</p>
+      <p class="section-kicker" data-ar="خدماتنا" data-fr="Nos services" data-en="Our Services">خدماتنا</p>
+      <h2 data-ar="خدمات المواطنين" data-fr="Services aux citoyens" data-en="Citizen Services">خدمات المواطنين</h2>
+      <p class="section-lead" data-ar="اختر الخدمة لبدء طلبك مباشرة من نموذج «استقبال رسائل المواطنين» أسفله — يصلك رقم متابعة فوري، ويتولى المكتب المختص معالجة ملفك." data-fr="Choisissez un service pour démarrer votre demande depuis le formulaire ci-dessous — vous recevez immédiatement un numéro de suivi." data-en="Choose a service to start your request from the citizen messages form below — you will immediately receive a tracking number, and the relevant office will process your file.">اختر الخدمة لبدء طلبك مباشرة من نموذج «استقبال رسائل المواطنين» أسفله — يصلك رقم متابعة فوري، ويتولى المكتب المختص معالجة ملفك.</p>
     </div>
     <div class="services-grid" id="servicesGrid"><!-- تُبنى بالجافاسكريبت من app.js --></div>
     <p class="no-result" id="noResult" hidden>لا توجد خدمة مطابقة لبحثك — جرّب كلمة أخرى، أو راسلنا مباشرة من قسم الرسائل.</p>
@@ -109,9 +127,9 @@
 <section class="section section-alt" id="projects">
   <div class="container">
     <div class="section-head reveal">
-      <p class="section-kicker" data-ar="البنية التحتية" data-fr="Infrastructure">البنية التحتية</p>
-      <h2 data-ar="مشاريع تمّ تنفيذها في أحيائنا" data-fr="Projets réalisés dans nos quartiers">مشاريع تمّ تنفيذها في أحيائنا</h2>
-      <p class="section-lead" data-ar="أشغال الترميم والتأهيل التي أنجزتها البلدية بالشراكة مع مصالح الولاية والوكالة الوطنية لحماية التراث، مع نسبة تقدّم كل مشروع وحالته." data-fr="Travaux de restauration et de réhabilitation réalisés par la commune avec la wilaya et les services du patrimoine, avec l'avancement de chaque projet.">أشغال الترميم والتأهيل التي أنجزتها البلدية بالشراكة مع مصالح الولاية والوكالة الوطنية لحماية التراث، مع نسبة تقدّم كل مشروع وحالته.</p>
+      <p class="section-kicker" data-ar="البنية التحتية" data-fr="Infrastructure" data-en="Infrastructure">البنية التحتية</p>
+      <h2 data-ar="مشاريع تمّ تنفيذها في أحيائنا" data-fr="Projets réalisés dans nos quartiers" data-en="Projects Completed in Our Neighborhoods">مشاريع تمّ تنفيذها في أحيائنا</h2>
+      <p class="section-lead" data-ar="أشغال الترميم والتأهيل التي أنجزتها البلدية بالشراكة مع مصالح الولاية والوكالة الوطنية لحماية التراث، مع نسبة تقدّم كل مشروع وحالته." data-fr="Travaux de restauration et de réhabilitation réalisés par la commune avec la wilaya et les services du patrimoine, avec l'avancement de chaque projet." data-en="Restoration and rehabilitation works carried out by the municipality in partnership with the Wilaya services and the national heritage protection agency, with each project's progress and status.">أشغال الترميم والتأهيل التي أنجزتها البلدية بالشراكة مع مصالح الولاية والوكالة الوطنية لحماية التراث، مع نسبة تقدّم كل مشروع وحالته.</p>
     </div>
     <div class="projects-grid" id="projectsGrid"></div>
   </div>
@@ -121,15 +139,15 @@
 <section class="section" id="citizen">
   <div class="container">
     <div class="section-head reveal">
-      <p class="section-kicker" data-ar="صوت المواطن" data-fr="Voix du citoyen">صوت المواطن</p>
-      <h2 data-ar="استقبال رسائل الشعب وانشغالاتهم" data-fr="Réception des messages des citoyens">استقبال رسائل الشعب وانشغالاتهم</h2>
-      <p class="section-lead" data-ar="شكوى، اقتراح، طلب خدمة، أو تبليغ عن خطر (تسرّب مياه، انهيار جزئي، إنارة معطّلة…) — تصل رسالتك مباشرة إلى مكتب استقبال المواطنين ولوحة متابعته، وتحصل فوراً على رقم متابعة لتتبّع حالتها." data-fr="Plainte, suggestion, demande ou signalement urgent — votre message arrive directement au bureau d'accueil, avec un numéro de suivi immédiat.">شكوى، اقتراح، طلب خدمة، أو تبليغ عن خطر (تسرّب مياه، انهيار جزئي، إنارة معطّلة…) — تصل رسالتك مباشرة إلى مكتب استقبال المواطنين ولوحة متابعته، وتحصل فوراً على رقم متابعة لتتبّع حالتها.</p>
+      <p class="section-kicker" data-ar="صوت المواطن" data-fr="Voix du citoyen" data-en="Voice of the Citizen">صوت المواطن</p>
+      <h2 data-ar="استقبال رسائل الشعب وانشغالاتهم" data-fr="Réception des messages des citoyens" data-en="Receiving Citizens' Messages & Concerns">استقبال رسائل الشعب وانشغالاتهم</h2>
+      <p class="section-lead" data-ar="شكوى، اقتراح، طلب خدمة، أو تبليغ عن خطر (تسرّب مياه، انهيار جزئي، إنارة معطّلة…) — تصل رسالتك مباشرة إلى مكتب استقبال المواطنين حيث تُعالج، وتحصل فوراً على رقم متابعة لتتبّع حالتها." data-fr="Plainte, suggestion, demande ou signalement urgent — votre message arrive directement au bureau d'accueil, avec un numéro de suivi immédiat." data-en="Complaint, suggestion, service request, or hazard report (water leak, partial collapse, broken streetlight…) — your message reaches the citizen reception office directly, and you immediately receive a tracking number.">شكوى، اقتراح، طلب خدمة، أو تبليغ عن خطر (تسرّب مياه، انهيار جزئي، إنارة معطّلة…) — تصل رسالتك مباشرة إلى مكتب استقبال المواطنين حيث تُعالج، وتحصل فوراً على رقم متابعة لتتبّع حالتها.</p>
     </div>
 
     <div class="citizen-layout">
       <!-- النموذج -->
       <form class="card form-card reveal" id="messageForm" novalidate>
-        <h3 data-ar="أرسل رسالتك إلينا" data-fr="Envoyez votre message">أرسل رسالتك إلينا</h3>
+        <h3 data-ar="أرسل رسالتك إلينا" data-fr="Envoyez votre message" data-en="Send Us Your Message">أرسل رسالتك إلينا</h3>
         <div class="form-row">
           <label>الاسم الكامل *
             <input name="name" required minlength="2" autocomplete="name" placeholder="مثال: محمد بن أحمد">
@@ -159,7 +177,7 @@
         <p class="form-msg" id="formMsg" role="alert" aria-live="polite"></p>
         <button class="btn btn-green btn-block" type="submit">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-          <span data-ar="إرسال الرسالة واستلام رقم المتابعة" data-fr="Envoyer et recevoir le numéro de suivi">إرسال الرسالة واستلام رقم المتابعة</span>
+          <span data-ar="إرسال الرسالة واستلام رقم المتابعة" data-fr="Envoyer et recevoir le numéro de suivi" data-en="Send message & receive tracking number">إرسال الرسالة واستلام رقم المتابعة</span>
         </button>
         <p class="form-note">بإرسالك الرسالة تُوافق على معالجتها من طرف مصالح البلدية لغرض الردّ عليك. لا تُنشر بياناتك خارج الإدارة.</p>
         <div class="success-box" id="successBox" hidden>
@@ -173,20 +191,20 @@
       <!-- أين تصل الرسائل + التتبع -->
       <aside class="reveal">
         <div class="card info-card">
-          <h3 data-ar="أين تصل رسالتك؟" data-fr="Où arrive votre message ?">أين تصل رسالتك؟</h3>
+          <h3 data-ar="أين تصل رسالتك؟" data-fr="Où arrive votre message ?" data-en="Where does your message go?">أين تصل رسالتك؟</h3>
           <ul class="info-list">
-            <li><strong>مكتب استقبال المواطنين</strong> بمقر البلدية — لوحة متابعة إلكترونية (<a href="admin.html">admin.html</a>) تُحدَّث فور الإرسال.</li>
-            <li><strong>البريد الإلكتروني:</strong> <a href="mailto:contact@casbah.dz"><bdi>contact@casbah.dz</bdi></a></li>
+            <li><strong>مكتب استقبال المواطنين</strong> بمقر البلدية، حيث تُسجَّل رسالتك وتُحال فوراً إلى المصلحة المختصة للمعالجة والرد.</li>
+            <li><strong>المراسلة الإلكترونية:</strong> عبر نموذج رسائل المواطنين في هذا الموقع — تصلك رسالتنا بردّ خلال يومي عمل.</li>
             <li><strong>الهاتف:</strong> <bdi dir="ltr">023 73 00 00</bdi> <span class="muted">(استبدله برقم البلدية الرسمي عند النشر)</span></li>
             <li><strong>الاستقبال المباشر:</strong> الأحد – الخميس، 08:30 – 16:30.</li>
             <li><strong>مدة الردّ:</strong> يوما عمل كحد أقصى — بلاغات الخطر تُعالج في نفس اليوم.</li>
           </ul>
         </div>
         <div class="card info-card" id="trackBox">
-          <h3 data-ar="تتبّع حالة رسالتي" data-fr="Suivre mon message">تتبّع حالة رسالتي</h3>
+          <h3 data-ar="تتبّع حالة رسالتي" data-fr="Suivre mon message" data-en="Track My Message">تتبّع حالة رسالتي</h3>
           <form id="trackForm" class="track-form">
             <input id="trackInput" placeholder="مثال: CAS-2026-A1B2C3" aria-label="رقم المتابعة" required>
-            <button class="btn btn-gold" type="submit" data-ar="تتبّع" data-fr="Suivre">تتبّع</button>
+            <button class="btn btn-gold" type="submit" data-ar="تتبّع" data-fr="Suivre" data-en="Track">تتبّع</button>
           </form>
           <div id="trackResult" class="track-result" aria-live="polite"></div>
         </div>
@@ -199,9 +217,24 @@
 <section class="section section-alt" id="news">
   <div class="container">
     <div class="section-head reveal">
-      <p class="section-kicker" data-ar="إعلانات رسمية" data-fr="Avis officiels">إعلانات رسمية</p>
-      <h2 data-ar="الأخبار والإعلانات" data-fr="Actualités et avis">الأخبار والإعلانات</h2>
+      <p class="section-kicker" data-ar="إعلانات رسمية" data-fr="Avis officiels" data-en="Official Notices">إعلانات رسمية</p>
+      <h2 data-ar="الأخبار والإعلانات" data-fr="Actualités et avis" data-en="News & Announcements">الأخبار والإعلانات</h2>
     </div>
+    <article class="president-card reveal">
+      <figure class="president-photo">
+        <img src="assets/president-nassima-hassain.jpg" alt="السيدة نسيمة حساين، رئيسة المجلس الشعبي البلدي لبلدية القصبة" loading="lazy"
+             onerror="this.closest('.president-photo').style.display='none'">
+        <figcaption>السيدة نسيمة حساين — رئيسة المجلس الشعبي البلدي لبلدية القصبة</figcaption>
+      </figure>
+      <div class="president-body">
+        <span class="badge badge-gold">تنصيب المجلس 2026 – 2031</span>
+        <h3>كلمة شكر وتقدير بمناسبة تنصيب المجلس وانتخاب رئيسة المجلس</h3>
+        <p>عملاً بأحكام القانون رقم 11-10 المتعلق بالبلدية، المعدّل والمتمّم بالأمر رقم 21-13، وبعد إشراف السيد <strong>محمد حميدات</strong>، الوالي المنتدب للمقاطعة الإدارية لباب الوادي، على تنصيب المجلس الشعبي البلدي المنبثق عن انتخابات 28 نوفمبر 2026، أسفرت العملية عن انتخابي رئيسةً للمجلس بـ<strong>15 صوتاً من أصل 19</strong>.</p>
+        <p>أتقدّم بجزيل الشكر لأعضاء المجلس على هذه الثقة الغالية — تكليفٌ ومسؤولية قبل أن تكون تشريفاً — وأثمّن توجيهات السيد الوالي المنتدب الداعية إلى العمل الجماعي والتشاور وخدمة التنمية المحلية والارتقاء بالخدمة العمومية والتكفّل بانشغالات المواطنين.</p>
+        <p>كما أهنّئ مناضلي ومناضلات <strong>جبهة المستقبل</strong> ببلدية القصبة على هذا الاستحقاق؛ فالقصبة كانت وستبقى وفية لتاريخها ومبادئها وقيمها. إن العهدة 2026–2031 أمانة مشتركة لتحسين الإطار المعيشي لسكان القصبة ودفع التنمية المحلية نحو الأفضل.</p>
+        <p class="president-sign">السيدة <strong>نسيمة حساين</strong> — رئيسة المجلس الشعبي البلدي لبلدية القصبة<br>المجد والخلود لشهدائنا الأبرار.</p>
+      </div>
+    </article>
     <div class="news-grid">
       <article class="news-card reveal">
         <span class="badge">خدمات</span><time datetime="2026-12-01">1 ديسمبر 2026</time>
@@ -230,8 +263,8 @@
       <p class="credit">الصورة: ويكيميديا كومنز — La Casbah d'Alger.jpg</p>
     </div>
     <div class="reveal">
-      <p class="section-kicker" data-ar="جوهرة المتوسط" data-fr="Joyau de la Méditerranée">جوهرة المتوسط</p>
-      <h2 data-ar="القصبة: مدينة داخل المدينة" data-fr="La Casbah : une ville dans la ville">القصبة: مدينة داخل المدينة</h2>
+      <p class="section-kicker" data-ar="جوهرة المتوسط" data-fr="Joyau de la Méditerranée" data-en="Jewel of the Mediterranean">جوهرة المتوسط</p>
+      <h2 data-ar="القصبة: مدينة داخل المدينة" data-fr="La Casbah : une ville dans la ville" data-en="The Casbah: A City Within the City">القصبة: مدينة داخل المدينة</h2>
       <p>وُلدت القصبة في القرن العاشر الميلادي وازدهرت في العهد العثماني، فصارت نسيجاً عمرانياً فريداً من الأزقة الضيقة والأدراج والبيوت المتلاصقة المطلة على البحر. صُنّفت سنة <strong>1992</strong> ضمن قائمة التراث العالمي لليونسكو، وتعمل البلدية اليوم على صونها وتأهيلها دون المساس بروحها ولا بسكانها.</p>
       <ul class="heritage-list">
         <li><strong>1992</strong> — تصنيف اليونسكو للقصبة تراثاً عالمياً</li>
@@ -239,7 +272,7 @@
         <li><strong>مساجد عتيقة</strong> — الجامع الكبير والجامع الجديد وقبة الثعالبي</li>
         <li><strong>أزقة تاريخية</strong> — زنقة سيدي عبد الله، زنقة الطالب عبد الرحمان…</li>
       </ul>
-      <a class="btn btn-gold" href="#citizen" data-category-link="اقتراح" data-ar="عندي اقتراح لتأهيل حيّي" data-fr="J'ai une suggestion pour mon quartier">عندي اقتراح لتأهيل حيّي</a>
+      <a class="btn btn-gold" href="#citizen" data-category-link="اقتراح" data-ar="عندي اقتراح لتأهيل حيّي" data-fr="J'ai une suggestion pour mon quartier" data-en="I Have a Suggestion for My Neighborhood">عندي اقتراح لتأهيل حيّي</a>
     </div>
   </div>
 </section>
@@ -248,20 +281,20 @@
 <section class="section section-alt" id="contact">
   <div class="container">
     <div class="section-head reveal">
-      <p class="section-kicker" data-ar="زورونا أو راسلونا" data-fr="Venez nous voir">زورونا أو راسلونا</p>
-      <h2 data-ar="التواصل والموقع" data-fr="Contact et localisation">التواصل والموقع</h2>
+      <p class="section-kicker" data-ar="زورونا أو راسلونا" data-fr="Venez nous voir" data-en="Visit or Write to Us">زورونا أو راسلونا</p>
+      <h2 data-ar="التواصل والموقع" data-fr="Contact et localisation" data-en="Contact & Location">التواصل والموقع</h2>
     </div>
     <div class="contact-layout">
       <div class="card reveal">
         <h3>مقر البلدية</h3>
         <ul class="info-list">
           <li><strong>العنوان:</strong> حيّ القصبة، الجزائر العاصمة — الجزائر <span class="muted">(ضع العنوان الرسمي الدقيق هنا)</span></li>
-          <li><strong>البريد:</strong> <a href="mailto:contact@casbah.dz"><bdi>contact@casbah.dz</bdi></a></li>
+          <li><strong>المراسلة:</strong> عبر نموذج رسائل المواطنين في هذا الموقع (الرد خلال يومي عمل)</li>
           <li><strong>الهاتف / الفاكس:</strong> <bdi dir="ltr">023 73 00 00</bdi></li>
           <li><strong>أوقات العمل:</strong> الأحد – الخميس 08:30 – 16:30</li>
           <li><strong>الطوارئ:</strong> الحماية المدنية 14 • الأمن 17 • الإسعاف 16</li>
         </ul>
-        <a class="btn btn-green" href="#citizen" data-ar="أرسل رسالة الآن" data-fr="Écrivez-nous maintenant">أرسل رسالة الآن</a>
+        <a class="btn btn-green" href="#citizen" data-ar="أرسل رسالة الآن" data-fr="Écrivez-nous maintenant" data-en="Send a Message Now">أرسل رسالة الآن</a>
       </div>
       <div class="map-card reveal">
         <iframe title="خريطة القصبة — الجزائر العاصمة" src="https://www.openstreetmap.org/export/embed.html?bbox=3.035%2C36.772%2C3.088%2C36.799&layer=mapnik&marker=36.7856%2C3.0619" loading="lazy"></iframe>
@@ -274,12 +307,12 @@
 <footer class="footer">
   <div class="container footer-in">
     <div>
+      <img class="arms" src="assets/alger-logo.svg" alt="درع مدينة الجزائر">
       <strong>بلدية القصبة</strong>
       <p>الجزائر العاصمة • الموقع الرسمي — نسخة تجريبية قابلة للتخصيص بهوية البلدية وبياناتها الرسمية.</p>
     </div>
     <nav aria-label="روابط سفلية">
       <a href="#services">الخدمات</a><a href="#projects">المشاريع</a><a href="org.html">الهيكل التنظيمي</a><a href="#citizen">رسائل المواطنين</a>
-      <a href="admin.html">لوحة متابعة الرسائل (موظفون)</a>
     </nav>
     <p class="copyright">© <span id="year"></span> بلدية القصبة — جميع الحقوق محفوظة</p>
   </div>
@@ -287,7 +320,7 @@
 
 <a class="float-msg" href="#citizen" aria-label="أرسل رسالتك للبلدية">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
-  <span data-ar="راسلنا" data-fr="Écrivez-nous">راسلنا</span>
+  <span data-ar="راسلنا" data-fr="Écrivez-nous" data-en="Write to Us">راسلنا</span>
 </a>
 
 <script src="app.js"></script>

@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=localStorage.getItem('casbah_theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}</script>
 <title>الهيكل التنظيمي — بلدية القصبة | الجزائر العاصمة</title>
 <meta name="description" content="الهيكل التنظيمي التفاعلي لبلدية القصبة: المجلس الشعبي البلدي، الأمين العام، ومصالح البلدية ومهام كل منها.">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -19,7 +20,7 @@
 
 <header class="header"><div class="container header-in">
   <a class="brand" href="index.html">
-    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M8 52h48M14 52V30l18-12 18 12v22" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M32 8v10M44 14v14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="40" r="6" fill="currentColor"/></svg></span>
+    <span class="brand-mark" aria-hidden="true"><img src="assets/logo-casbah.svg" alt=""></span>
     <span><strong>بلدية القصبة</strong><small>الجزائر العاصمة • موقع تراث عالمي</small></span>
   </a>
   <nav class="main-nav org-nav">
@@ -43,6 +44,7 @@
       <button class="btn btn-gold btn-sm" id="expandAll" type="button">توسيع الكل</button>
       <button class="btn btn-sm org-btn-ghost" id="collapseAll" type="button">طيّ الفروع</button>
       <button class="btn btn-sm org-btn-ghost" id="printOrg" type="button">🖨 طباعة الهيكل</button>
+      <button class="btn btn-sm org-btn-ghost theme-icon-btn" id="themeToggleOrg" type="button" aria-label="الوضع الليلي" title="الوضع الليلي" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button>
     </div>
     <div class="org-legend">
       <span><i class="dot dot-elect"></i> سلطة منتخبة</span>
@@ -65,7 +67,7 @@
 
 <footer class="footer"><div class="container footer-in">
   <div><strong>بلدية القصبة</strong><p>الهيكل التنظيمي المعروض إطارٌ مقترح يُستكمل بأسماء المسؤولين الرسميين عند النشر.</p></div>
-  <nav><a href="index.html#services">الخدمات</a><a href="org.html">الهيكل التنظيمي</a><a href="index.html#citizen">رسائل المواطنين</a><a href="admin.html">لوحة الموظفين</a></nav>
+  <nav><a href="index.html#services">الخدمات</a><a href="org.html">الهيكل التنظيمي</a><a href="index.html#citizen">رسائل المواطنين</a></nav>
   <p class="copyright">© <span id="orgYear"></span> بلدية القصبة — جميع الحقوق محفوظة</p>
 </div></footer>
 

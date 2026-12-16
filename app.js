@@ -151,17 +151,166 @@ document.getElementById('trackForm').addEventListener('submit', async (e) => {
   }
 });
 
-/* ===== تبديل العربية / الفرنسية (للعناوين والروابط الرئيسية) ===== */
+/* ===== تبديل اللغة: عربية ← فرنسية ← إنجليزية (للعناوين والروابط الرئيسية) ===== */
+const LANGS = ['ar', 'fr', 'en'];
+const LANG_LABEL = { ar: 'Français', fr: 'English', en: 'العربية' };
 let lang = 'ar';
 document.getElementById('langToggle').addEventListener('click', () => {
-  lang = lang === 'ar' ? 'fr' : 'ar';
+  lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-ar]').forEach(el => {
-    el.textContent = lang === 'ar' ? el.dataset.ar : el.dataset.fr;
+    el.textContent = el.dataset[lang] || el.dataset.ar;
   });
-  document.getElementById('langToggle').textContent = lang === 'ar' ? 'Français' : 'العربية';
+  document.getElementById('langToggle').textContent = LANG_LABEL[lang];
+  if (typeof renderWeather === 'function') renderWeather();
 });
+
+/* ===== الوضع الليلي (يُحفظ الاختيار في المتصفح) ===== */
+const themeBtn = document.getElementById('themeToggle');
+const MOON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>';
+const SUN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+function syncThemeBtn() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  themeBtn.innerHTML = dark ? SUN_ICON : MOON_ICON;
+  themeBtn.title = dark ? 'الوضع النهاري' : 'الوضع الليلي';
+  themeBtn.setAttribute('aria-label', themeBtn.title);
+  themeBtn.classList.toggle('theme-on', dark);
+  themeBtn.setAttribute('aria-pressed', dark);
+}
+themeBtn.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('casbah_theme', next); } catch (e) { /* تجاهل */ }
+  syncThemeBtn();
+});
+syncThemeBtn();
+
+/* ===== ودجت الطقس الحقيقي — القصبة، الجزائر العاصمة (Open-Meteo، بلا مفتاح) ===== */
+const WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=36.7856&longitude=3.0619&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Africa%2FAlgiers&forecast_days=4';
+let wxData = null;
+const WX_TEXT = {
+  clear:  { ar: 'صحو', fr: 'Dégagé', en: 'Clear sky' },
+  mostly: { ar: 'غالباً صحو', fr: 'Plutôt dégagé', en: 'Mostly clear' },
+  partly: { ar: 'غائم جزئياً', fr: 'Partiellement nuageux', en: 'Partly cloudy' },
+  cloudy: { ar: 'غائم', fr: 'Couvert', en: 'Overcast' },
+  fog:    { ar: 'ضباب', fr: 'Brouillard', en: 'Fog' },
+  drizzle:{ ar: 'رذاذ', fr: 'Bruine', en: 'Drizzle' },
+  rain:   { ar: 'ممطر', fr: 'Pluie', en: 'Rain' },
+  snow:   { ar: 'ثلج', fr: 'Neige', en: 'Snow' },
+  storm:  { ar: 'عاصفة رعدية', fr: 'Orage', en: 'Thunderstorm' },
+  night:  { ar: 'ليل صحو', fr: 'Nuit dégagée', en: 'Clear night' }
+};
+const WX_LABELS = {
+  feels: { ar: 'المحسوسة', fr: 'Ressentie', en: 'Feels like' },
+  hum:   { ar: 'الرطوبة', fr: 'Humidité', en: 'Humidity' },
+  wind:  { ar: 'الرياح', fr: 'Vent', en: 'Wind' },
+  off:   { ar: 'الطقس غير متاح الآن', fr: 'Météo indisponible', en: 'Weather unavailable' }
+};
+const WX_CLOUD = '<path d="M7 19h9.5a4 4 0 0 0 .8-7.9A6 6 0 0 0 5.9 13a3.4 3.4 0 0 0 1.1 6z"/>';
+function wxKind(code, isDay) {
+  if (code === 0) return isDay ? 'clear' : 'night';
+  if (code === 1) return isDay ? 'mostly' : 'night';
+  if (code === 2) return 'partly';
+  if (code === 3) return 'cloudy';
+  if (code === 45 || code === 48) return 'fog';
+  if (code >= 51 && code <= 57) return 'drizzle';
+  if (code >= 80 && code <= 82) return 'rain';
+  if (code >= 61 && code <= 67) return 'rain';
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+  if (code >= 95) return 'storm';
+  return 'partly';
+}
+function wxSvg(kind) {
+  const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  const wrap = (inner, fill) => `<svg viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+  switch (kind) {
+    case 'clear': return wrap(sun);
+    case 'night': return wrap('<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>');
+    case 'mostly': return wrap('<circle cx="9" cy="8" r="3"/><path d="M9 2v1.5M3.5 8H5M5 3.5l1 1"/>' + WX_CLOUD.replaceAll('M7 19', 'M6 20').replaceAll('M7 19', 'M6 20'));
+    case 'partly': return wrap('<circle cx="8" cy="8" r="3"/><path d="M8 2.5V4M2.5 8H4M4 4l1 1"/>' + WX_CLOUD);
+    case 'cloudy': return wrap(WX_CLOUD);
+    case 'fog': return wrap(WX_CLOUD + '<path d="M5 22h14M7 22h10" opacity="0"/><path d="M8 21h8M6 22.5h12"/>');
+    case 'drizzle': return wrap(WX_CLOUD + '<path d="M9 22v.01M13 22v.01M17 22v.01M11 21v.01M15 21v.01"/>');
+    case 'rain': return wrap(WX_CLOUD + '<path d="M9 21l-1 2M13 21l-1 2M17 21l-1 2"/>');
+    case 'snow': return wrap(WX_CLOUD + '<path d="M9 21v.01M13 21v.01M17 21v.01M11 22.5v.01M15 22.5v.01M7 22v.01M19 22v.01"/>');
+    case 'storm': return wrap(WX_CLOUD + '<polygon points="12,15 9.5,19.5 12,19.5 10.5,23 15,18.5 12.5,18.5" fill="currentColor" stroke="none"/>');
+    default: return wrap(WX_CLOUD);
+  }
+}
+function wxLocale() { return lang === 'ar' ? 'ar-DZ' : (lang === 'fr' ? 'fr-FR' : 'en-US'); }
+function renderWeather() {
+  if (!wxData) return;
+  const c = wxData.current;
+  const kind = wxKind(c.weather_code, c.is_day === 1);
+  const txt = (WX_TEXT[kind] && WX_TEXT[kind][lang]) || WX_TEXT.partly[lang];
+  const $ = (id) => document.getElementById(id);
+  $('wxIcon').innerHTML = wxSvg(kind);
+  $('wxTemp').textContent = Math.round(c.temperature_2m) + '°C';
+  $('wxDesc').textContent = txt;
+  $('wxBigIcon').innerHTML = wxSvg(kind);
+  $('wxTempBig').textContent = Math.round(c.temperature_2m) + '°C';
+  $('wxDescBig').textContent = txt;
+  const L = (k) => WX_LABELS[k][lang];
+  $('wxMeta').innerHTML =
+    `<span class="chip">${L('feels')}: ${Math.round(c.apparent_temperature)}°</span>` +
+    `<span class="chip">${L('hum')}: ${Math.round(c.relative_humidity_2m)}%</span>` +
+    `<span class="chip">${L('wind')}: ${Math.round(c.wind_speed_10m)} km/h</span>`;
+  try {
+    $('wxUpdated').textContent = new Intl.DateTimeFormat(wxLocale(), { hour: '2-digit', minute: '2-digit' }).format(new Date(c.time));
+    $('wxTime').textContent = new Intl.DateTimeFormat(wxLocale(), { weekday: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(c.time));
+  } catch (e) { /* تجاهل */ }
+  // الساعات القادمة
+  const times = wxData.hourly.time, nowHour = c.time.slice(0, 13);
+  let idx = times.findIndex(t => t.slice(0, 13) >= nowHour);
+  if (idx < 0) idx = 0;
+  $('wxHours').innerHTML = wxData.hourly.time.slice(idx, idx + 8).map((t, i) => {
+    const k2 = wxKind(wxData.hourly.weather_code[idx + i], idx + i >= 6 && idx + i <= 18 ? 1 : (new Date(t).getHours() >= 6 && new Date(t).getHours() < 19 ? 1 : 0));
+    const hh = new Intl.DateTimeFormat(wxLocale(), { hour: '2-digit' }).format(new Date(t));
+    return `<div class="wx-hour"><small>${hh}</small>${wxSvg(k2)}<b>${Math.round(wxData.hourly.temperature_2m[idx + i])}°</b></div>`;
+  }).join('');
+  // الأيام الأربعة
+  const mins = wxData.daily.temperature_2m_min, maxs = wxData.daily.temperature_2m_max;
+  const wMin = Math.min(...mins), wMax = Math.max(...maxs), span = Math.max(wMax - wMin, 1);
+  $('wxDays').innerHTML = wxData.daily.time.map((d, i) => {
+    const dt = new Date(d + 'T12:00:00');
+    const day = new Intl.DateTimeFormat(wxLocale(), { weekday: 'short' }).format(dt);
+    const k3 = wxKind(wxData.daily.weather_code[i], 1);
+    const left = ((mins[i] - wMin) / span * 100).toFixed(0);
+    const width = Math.max(((maxs[i] - mins[i]) / span * 100), 6).toFixed(0);
+    return `<div class="wx-day"><span>${day}</span>${wxSvg(k3)}<span class="wx-range"><span style="left:${left}%;width:${width}%"></span></span><span class="temps">${Math.round(mins[i])}° / ${Math.round(maxs[i])}°</span></div>`;
+  }).join('');
+}
+async function loadWeather() {
+  try {
+    const cached = JSON.parse(localStorage.getItem('casbah_wx') || 'null');
+    if (cached && Date.now() - cached.at < 30 * 60 * 1000) { wxData = cached.data; renderWeather(); return; }
+  } catch (e) { /* تجاهل */ }
+  try {
+    const res = await fetch(WX_URL);
+    wxData = await res.json();
+    try { localStorage.setItem('casbah_wx', JSON.stringify({ at: Date.now(), data: wxData })); } catch (e) { /* تجاهل */ }
+    renderWeather();
+  } catch (e) {
+    document.getElementById('wxDesc').textContent = WX_LABELS.off[lang];
+  }
+}
+const wxPanel = document.getElementById('weatherPanel');
+const wxWidgetBtn = document.getElementById('weatherWidget');
+wxWidgetBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const open = wxPanel.hidden;
+  wxPanel.hidden = !open;
+  wxWidgetBtn.setAttribute('aria-expanded', open);
+  if (open) loadWeather();
+});
+document.addEventListener('click', (e) => {
+  if (!wxPanel.hidden && !wxPanel.contains(e.target) && !wxWidgetBtn.contains(e.target)) {
+    wxPanel.hidden = true; wxWidgetBtn.setAttribute('aria-expanded', 'false');
+  }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { wxPanel.hidden = true; wxWidgetBtn.setAttribute('aria-expanded', 'false'); } });
+loadWeather();
 
 /* ===== قائمة الجوال، إغلاق الإعلان، العدادات، الظهور التدريجي ===== */
 const navToggle = document.getElementById('navToggle');
