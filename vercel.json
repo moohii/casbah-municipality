@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/messages.js": { "runtime": "@vercel/node" },
+    "api/messages/[code].js": { "runtime": "@vercel/node" },
+    "api/admin/messages.js": { "runtime": "@vercel/node" },
+    "api/admin/messages/[code].js": { "runtime": "@vercel/node" }
+  }
+}

@@ -1,0 +1,67 @@
+/* الهيكل التنظيمي — شجرة عمودية تفاعلية RTL */
+.org-hero{background:linear-gradient(135deg,var(--green),var(--green-2));color:#fff;padding:36px 0 30px}
+.org-hero h1{color:#fff;font-size:clamp(1.7rem,3.5vw,2.4rem);margin:.2em 0 .3em}
+.org-hero p{color:#d8eadf;max-width:760px}
+.crumb{font-size:.9rem}
+.crumb a{color:var(--gold-2)}
+.org-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.org-search{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:7px 16px;flex:1;min-width:260px;max-width:480px;color:var(--ink)}
+.org-search input{border:0;font:inherit;flex:1;min-width:0;background:none}
+.org-search input:focus{outline:none}
+.org-btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.5)}
+.org-btn-ghost:hover{background:rgba(255,255,255,.25)}
+.org-legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:16px;font-size:.9rem;color:#d8eadf}
+.dot{width:12px;height:12px;border-radius:4px;display:inline-block;vertical-align:-1px}
+.dot-elect{background:var(--gold)}
+.dot-exec{background:#7fb3d5}
+.dot-service{background:#8fd0a8}
+
+.org-layout{display:grid;grid-template-columns:1.55fr .85fr;gap:26px;padding-block:36px 64px;align-items:start}
+.org-tree-wrap{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px 22px;box-shadow:0 4px 14px rgba(0,0,0,.04);overflow-x:auto}
+.org-detail{position:sticky;top:96px}
+.org-detail-empty{color:var(--muted);margin:0}
+.org-detail h3{color:var(--green)}
+.org-detail .holder{background:#fdf6e0;border-radius:12px;padding:12px 16px;margin-block:12px}
+.org-detail ul{padding-inline-start:20px;margin:8px 0}
+.org-detail li{margin-bottom:6px;color:#3d4a43}
+
+/* الشجرة */
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{margin-inline-start:15px;padding-inline-start:20px;border-inline-start:2px solid #d9cfae}
+.tree li{position:relative;padding-top:14px}
+.tree li::before{content:"";position:absolute;inset-inline-start:-20px;top:34px;width:20px;border-top:2px solid #d9cfae}
+.tree>li{padding-top:0}
+.tree>li::before{display:none}
+.node-btn{display:flex;gap:10px;align-items:center;width:100%;text-align:start;background:#fbf9f2;
+  border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;cursor:pointer;font:inherit;transition:.15s}
+.node-btn:hover{border-color:var(--gold);transform:translateY(-1px)}
+.node-btn.selected{border-color:var(--green);background:#eaf4ee;box-shadow:0 0 0 3px rgba(18,96,74,.15)}
+.node-btn.match{border-color:var(--gold);background:#fdf3d7}
+.node-ic{width:40px;height:40px;flex:none;border-radius:11px;display:grid;place-items:center;color:#fff}
+.node-ic svg{width:22px;height:22px}
+.cat-elect .node-ic{background:var(--gold);color:#241a00}
+.cat-exec .node-ic{background:#2e6b91}
+.cat-service .node-ic{background:var(--green-2)}
+.node-txt{flex:1;min-width:0}
+.node-txt strong{display:block;line-height:1.35}
+.node-txt small{color:var(--muted)}
+.toggle{flex:none;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:#fff;
+  display:grid;place-items:center;font-size:.8rem;color:var(--green);transition:.2s}
+li.collapsed>.children{display:none}
+li.collapsed .toggle{transform:rotate(-90deg)}
+.children-count{font-size:.75rem;background:#eee7d2;border-radius:999px;padding:1px 9px;color:#6d5b10}
+
+@media (max-width:920px){
+  .org-nav{position:static!important;display:flex!important;flex-direction:row!important;align-items:center;gap:10px!important;padding:0!important;border:0!important;background:none!important;margin-inline-start:auto}
+  .org-nav a:not(.btn){display:none}
+  .org-layout{grid-template-columns:1fr}
+  .org-detail{position:static}
+  .tree ul{margin-inline-start:8px;padding-inline-start:14px}
+  .tree li::before{inset-inline-start:-14px;width:14px}
+}
+@media print{
+  .topbar,.header,.org-controls,.org-legend,footer,.float-msg{display:none!important}
+  .org-layout{grid-template-columns:1fr}
+  .org-detail{position:static;box-shadow:none}
+  .tree li.collapsed>.children{display:block!important}
+}
