@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الهيكل التنظيمي — بلدية القصبة | الجزائر العاصمة</title>
+<meta name="description" content="الهيكل التنظيمي التفاعلي لبلدية القصبة: المجلس الشعبي البلدي، الأمين العام، ومصالح البلدية ومهام كل منها.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="org.css">
+</head>
+<body>
+
+<div class="topbar"><div class="container topbar-in">
+  <span class="topbar-item">القصبة — الجزائر العاصمة</span>
+  <span class="topbar-item">الأحد – الخميس: 08:30 – 16:30</span>
+  <a class="topbar-item" href="index.html">الموقع الرسمي</a>
+</div></div>
+
+<header class="header"><div class="container header-in">
+  <a class="brand" href="index.html">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M8 52h48M14 52V30l18-12 18 12v22" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M32 8v10M44 14v14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="40" r="6" fill="currentColor"/></svg></span>
+    <span><strong>بلدية القصبة</strong><small>الجزائر العاصمة • موقع تراث عالمي</small></span>
+  </a>
+  <nav class="main-nav org-nav">
+    <a href="index.html#services">خدمات المواطنين</a>
+    <a href="index.html#projects">مشاريع منجّزة</a>
+    <a href="org.html" aria-current="page" style="color:var(--green-2);font-weight:700">الهيكل التنظيمي</a>
+    <a class="btn btn-gold btn-sm" href="index.html#citizen">أرسل رسالتك</a>
+  </nav>
+</div></header>
+
+<section class="org-hero">
+  <div class="container">
+    <p class="crumb"><a href="index.html">الرئيسية</a> ← الهيكل التنظيمي للبلدية</p>
+    <h1>الهيكل التنظيمي لبلدية القصبة</h1>
+    <p>من يُنتخب؟ من يُسيّر؟ وأيّ مصلحة تستقبل ملفّك أو شكواك؟ انقر أيّ عقدة في الشجرة لعرض مهامها ومسؤولها، وطوِّ الأفرع أو وسّعها، أو ابحث باسم مصلحة.</p>
+    <div class="org-controls">
+      <label class="org-search">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="orgSearch" type="search" placeholder="ابحث: حالة مدنية، مالية، استقبال المواطنين…" aria-label="بحث في الهيكل التنظيمي">
+      </label>
+      <button class="btn btn-gold btn-sm" id="expandAll" type="button">توسيع الكل</button>
+      <button class="btn btn-sm org-btn-ghost" id="collapseAll" type="button">طيّ الفروع</button>
+      <button class="btn btn-sm org-btn-ghost" id="printOrg" type="button">🖨 طباعة الهيكل</button>
+    </div>
+    <div class="org-legend">
+      <span><i class="dot dot-elect"></i> سلطة منتخبة</span>
+      <span><i class="dot dot-exec"></i> تنفيذي / إدارة</span>
+      <span><i class="dot dot-service"></i> مصلحة خدمات للمواطنين</span>
+    </div>
+  </div>
+</section>
+
+<main class="container org-layout">
+  <section class="org-tree-wrap" aria-label="شجرة الهيكل التنظيمي">
+    <div id="orgTree"></div>
+    <p class="no-result" id="orgNoResult" hidden>لا توجد نتائج مطابقة — جرّب كلمة أخرى.</p>
+  </section>
+
+  <aside class="card org-detail" id="orgDetail" aria-live="polite">
+    <p class="org-detail-empty">👆 انقر على أيّ منصب أو مصلحة في الشجرة لعرض تفاصيله هنا: مهامه، مسؤولُه، ووسائل الاتصال به.</p>
+  </aside>
+</main>
+
+<footer class="footer"><div class="container footer-in">
+  <div><strong>بلدية القصبة</strong><p>الهيكل التنظيمي المعروض إطارٌ مقترح يُستكمل بأسماء المسؤولين الرسميين عند النشر.</p></div>
+  <nav><a href="index.html#services">الخدمات</a><a href="org.html">الهيكل التنظيمي</a><a href="index.html#citizen">رسائل المواطنين</a><a href="admin.html">لوحة الموظفين</a></nav>
+  <p class="copyright">© <span id="orgYear"></span> بلدية القصبة — جميع الحقوق محفوظة</p>
+</div></footer>
+
+<script src="org.js"></script>
+</body>
+</html>

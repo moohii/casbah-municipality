@@ -1,0 +1,6 @@
+# لا تُرفع إلى Vercel أبداً: بيانات محلية خاصة + خادم التشغيل المحلي
+data
+server.js
+node_modules
+.vercel
+*.log

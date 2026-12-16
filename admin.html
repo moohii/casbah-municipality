@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة متابعة رسائل المواطنين — بلدية القصبة (موظفون)</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>body{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}</style>
+</head>
+<body>
+<div class="admin-wrap">
+  <header style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+    <div>
+      <h2 style="margin:0">لوحة متابعة رسائل المواطنين</h2>
+      <p class="muted" style="margin:4px 0 0">بلدية القصبة — خاصة بالموظفين • <a href="index.html">العودة للموقع</a></p>
+    </div>
+    <form id="loginForm" style="margin-inline-start:auto;display:flex;gap:8px;align-items:center">
+      <input id="pwd" type="password" placeholder="كلمة سر الموظفين" required
+        style="font:inherit;padding:9px 14px;border:1px solid #cfc7ae;border-radius:10px">
+      <button class="btn btn-green btn-sm" type="submit">دخول</button>
+    </form>
+    <button class="btn btn-gold btn-sm" id="exportCsv" hidden>تصدير CSV</button>
+  </header>
+
+  <p id="loginMsg" role="alert" style="font-weight:600;color:#b3261e"></p>
+
+  <div id="dashboard" hidden>
+    <div class="admin-grid" id="stats"></div>
+    <label style="font-weight:600">تصفية حسب الحالة:
+      <select id="filter" style="font:inherit;padding:8px 12px;border:1px solid #cfc7ae;border-radius:10px">
+        <option value="">الكل</option><option>جديدة</option><option>قيد الدراسة</option>
+        <option>بانتظار رد المواطن</option><option>تمت المعالجة</option><option>مغلقة</option>
+      </select>
+    </label>
+    <div id="list" style="margin-top:18px"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const STATUSES = ['جديدة','قيد الدراسة','بانتظار رد المواطن','تمت المعالجة','مغلقة'];
+let password = sessionStorage.getItem('casbah_admin_pwd') || '';
+let messages = [];
+
+const $ = (id) => document.getElementById(id);
+async function load() {
+  $('loginMsg').textContent = '';
+  try {
+    const res = await fetch('/api/admin/messages', { headers: { 'x-admin-password': password } });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || 'خطأ في الدخول');
+    messages = json.messages;
+    $('dashboard').hidden = false;
+    $('exportCsv').hidden = false;
+    render();
+  } catch (e) {
+    $('loginMsg').textContent = 'تعذّر تحميل الرسائل: ' + e.message + ' — تأكد أن الخادم يعمل (node server.js) وأن كلمة السر صحيحة.';
+  }
+}
+function render() {
+  const f = $('filter').value;
+  const counts = {};
+  STATUSES.forEach(s => counts[s] = messages.filter(m => m.status === s).length);
+  $('stats').innerHTML =
+    `<div class="stat"><b>${messages.length}</b>مجموع الرسائل</div>` +
+    STATUSES.map(s => `<div class="stat"><b>${counts[s]}</b>${s}</div>`).join('');
+
+  const list = messages.filter(m => !f || m.status === f);
+  $('list').innerHTML = list.length ? list.map(m => `
+    <article class="msg-card">
+      <div class="msg-head">
+        <strong>${escapeHtml(m.subject)}</strong>
+        <span class="chip">${escapeHtml(m.category)}</span>
+        <code>${escapeHtml(m.code)}</code>
+        <span class="muted">${new Date(m.createdAt).toLocaleString('ar-DZ')}</span>
+        <select data-code="${m.code}" class="status-sel" aria-label="حالة الرسالة">
+          ${STATUSES.map(s => `<option ${s === m.status ? 'selected' : ''}>${s}</option>`).join('')}
+        </select>
+      </div>
+      <p style="margin:10px 0 4px"><strong>${escapeHtml(m.name)}</strong> — ${escapeHtml(m.contact)}
+        ${m.location ? '• ' + escapeHtml(m.location) : ''}</p>
+      <p style="color:var(--muted)">${escapeHtml(m.message)}</p>
+      <label style="font-weight:600">ردّ البلدية (يظهر للمواطن في صفحة التتبع)
+        <textarea data-code="${m.code}" class="reply-ta" rows="2" placeholder="اكتب الرد هنا ثم اضغط «حفظ»">${escapeHtml(m.reply || '')}</textarea>
+      </label>
+      <button class="btn btn-green btn-sm save-btn" data-code="${m.code}">حفظ الحالة والرد</button>
+    </article>`).join('')
+    : '<p class="muted">لا رسائل مطابقة حالياً.</p>';
+
+  document.querySelectorAll('.save-btn').forEach(btn => btn.addEventListener('click', async () => {
+    const code = btn.dataset.code;
+    const status = document.querySelector(`.status-sel[data-code="${code}"]`).value;
+    const reply = document.querySelector(`.reply-ta[data-code="${code}"]`).value;
+    btn.textContent = 'جارٍ الحفظ…';
+    await fetch('/api/admin/messages/' + encodeURIComponent(code), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'x-admin-password': password },
+      body: JSON.stringify({ status, reply })
+    });
+    btn.textContent = 'تم الحفظ ✓';
+    await load();
+  }));
+}
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+$('loginForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  password = $('pwd').value.trim();
+  sessionStorage.setItem('casbah_admin_pwd', password);
+  load();
+});
+$('filter').addEventListener('change', render);
+$('exportCsv').addEventListener('click', () => {
+  const rows = [['code','name','contact','category','subject','location','status','createdAt','reply'],
+    ...messages.map(m => [m.code,m.name,m.contact,m.category,m.subject,m.location,m.status,m.createdAt,m.reply])];
+  const csv = rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g,'""') + '"').join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'casbah-messages.csv';
+  a.click();
+});
+if (password) load();
+</script>
+</body>
+</html>
