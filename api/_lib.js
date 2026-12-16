@@ -5,8 +5,18 @@ const crypto = require('crypto');
 const STATUSES = ['جديدة', 'قيد الدراسة', 'بانتظار رد المواطن', 'تمت المعالجة', 'مغلقة'];
 const CATEGORIES = ['شكوى', 'طلب خدمة', 'تبليغ عن خطر', 'اقتراح', 'استفسار عام'];
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'casbah2026';
-const STORE_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
-const STORE_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+let STORE_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
+let STORE_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+// Vercel الحديث (Storage → Upstash) يحقن REDIS_URL بصيغة rediss://default:<token>@<host>:6379
+// نحوّلها إلى عنوان REST: https://<host> بنفس التوكن (Bearer)
+if ((!STORE_URL || !STORE_TOKEN) && process.env.REDIS_URL) {
+  try {
+    const u = new URL(process.env.REDIS_URL);
+    const port = u.port && u.port !== '6379' && u.port !== '6380' ? `:${u.port}` : '';
+    STORE_URL = `${u.protocol === 'redis:' ? 'http' : 'https'}://${u.hostname}${port}`;
+    STORE_TOKEN = decodeURIComponent(u.password || '');
+  } catch { /* يُترك فارغاً ← storeConfigured() = false */ }
+}
 
 // تخزين ذاكري للاختبار المحلي فقط (CASBAH_MEMORY_STORE=1) — لا يُستخدم في الإنتاج
 const mem = { msgs: new Map(), codes: [] };
