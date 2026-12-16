@@ -65,3 +65,13 @@ li.collapsed .toggle{transform:rotate(-90deg)}
   .org-detail{position:static;box-shadow:none}
   .tree li.collapsed>.children{display:block!important}
 }
+
+/* ===== الوضع الليلي (الهيكل التنظيمي) ===== */
+[data-theme="dark"] .org-tree-wrap{background:var(--card)}
+[data-theme="dark"] .node-btn{background:#16281f;border-color:var(--line);color:var(--ink)}
+[data-theme="dark"] .node-btn.selected{background:#1b3529}
+[data-theme="dark"] .toggle{background:#0b1712;color:#8fd0a8;border-color:var(--line)}
+[data-theme="dark"] .org-search{background:#13251d}
+[data-theme="dark"] .org-search input{color:var(--ink)}
+[data-theme="dark"] .org-detail .holder{background:#2e2a12;color:#f0e2b6}
+[data-theme="dark"] .org-detail li{color:#c8d8ce}
