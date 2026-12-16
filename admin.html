@@ -56,7 +56,7 @@ async function load() {
     $('exportCsv').hidden = false;
     render();
   } catch (e) {
-    $('loginMsg').textContent = 'تعذّر تحميل الرسائل: ' + e.message + ' — تأكد أن الخادم يعمل (node server.js) وأن كلمة السر صحيحة.';
+    $('loginMsg').textContent = 'تعذّر تحميل الرسائل: ' + e.message + ' — على Vercel: تأكد من نشر مجلد api وملف vercel.json، وضبط ADMIN_PASSWORD وRedis، ثم Redeploy. محلياً: شغّل node server.js.';
   }
 }
 function render() {
