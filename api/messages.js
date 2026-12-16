@@ -20,7 +20,10 @@ module.exports = async (req, res) => {
     status: 'جديدة', reply: '', createdAt: new Date().toISOString(), source: 'الموقع (Vercel)'
   };
 
-  const stored = await lib.saveMessage(record).catch(() => false);
+  const stored = await lib.saveMessage(record).catch((e) => {
+    console.error('[casbah] فشل الحفظ في Redis:', e && e.message);
+    return false;
+  });
   const notified = await lib.notifyAll(record);
 
   if (!stored && !notified.email && !notified.telegram) {
